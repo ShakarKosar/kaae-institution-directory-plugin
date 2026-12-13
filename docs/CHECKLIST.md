@@ -5,6 +5,87 @@ Tested on a local XAMPP site: WordPress 7.1.5, PHP 8.5, Secure Custom Fields, Tw
 
 Test accounts: `test-editor` (Editor), `test-author` (Author), `test-subscriber` (Subscriber) and the site Administrator.
 
+## Version 1.1.0 retest (after review)
+
+Extra setup for this round:
+- TranslatePress 3.4.2 with **English + Kurdish**.
+- The free TranslatePress allows two languages at a time, so **English + Arabic** was tested by temporarily switching Kurdish to Arabic, then switching back.
+- Permalinks set to "Post name", which TranslatePress needs for `/ckb/` and `/ar/` URLs.
+
+Temporary test institutions were created for each case and deleted afterwards.
+
+### Fixes
+
+| # | Fix | Test | Result |
+|---|---|---|---|
+| 1 | Password-protected profiles | Visitor opens a password-protected profile | Only the password form; ALO, email, description and history are **not in the HTML** |
+| 1 | | Same profile after entering the password | All fields, description and history shown |
+| 1 | | Directory card for that institution | Title ("Protected: …") + "This profile is password protected." only; no acronym, city, type, phase or status |
+| 2 | Directory link language | **Old v1.0.0 code, reproduced:** Kurdish visitor first, then English visitor | English visitor was sent to `/ckb/institutions/` (bug confirmed) |
+| 2 | | **New code:** Kurdish → English → Kurdish → English visitors | `/ckb/institutions/` → `/institutions/` → `/ckb/institutions/` → `/institutions/` ✅ |
+| 2 | | Arabic visitors (English + Arabic setup) | `/ar/institutions/` ✅; English stays `/institutions/` ✅ |
+| 3 | Date after status removed | Status removed, old date still stored | No "Accreditation Date" row ✅ |
+| 3 | | Status selected again / date changed / status removed again | Date shown / new date shown / hidden again ✅ |
+| 4 | Media-only description | Description with only an image block | `<img>` shown ✅ |
+| 4 | | Description with only a video block | `<video>` shown ✅ |
+| 5 | Requirements | README, plugin header and admin notice | Say SCF or ACF PRO; free ACF triggers a notice about the missing Repeater |
+
+### Languages and screens
+
+| Language | Desktop | Mobile (375px) |
+|---|---|---|
+| English | ✅ | ✅ no horizontal scroll; password form only on protected profile |
+| Kurdish (`/ckb/`, RTL) | ✅ grid mirrors | ✅ no horizontal scroll; cards and back link stay in `/ckb/` |
+| Arabic (`/ar/`, RTL) | ✅ grid mirrors; protected card hidden | ✅ no horizontal scroll; long Arabic/Kurdish name, description and history row wrap; timeline mirrors |
+
+RTL was checked with `dir="rtl"` on the page. On the live site, WordPress sets this automatically when the Arabic/Kurdish language packs are installed.
+
+### Roles (Administrator, Editor, Author, Subscriber)
+
+| Check | Admin | Editor | Author | Subscriber |
+|---|---|---|---|---|
+| Institutions menu / create | ✅ | ✅ | ❌ | ❌ |
+| Edit / delete / publish | ✅ | ✅ | ❌ | ❌ |
+| Read private / draft | ✅ | ✅ | ❌ | ❌ |
+| Edit a password-protected institution | ✅ | ✅ | ❌ | ❌ |
+| Manage Institution Types | ✅ | ✅ | ❌ | ❌ |
+
+### Statuses
+
+| Status | Directory (visitor) | Profile (visitor) |
+|---|---|---|
+| Public | Listed with all details | Full profile |
+| Password protected | Title + note only | Password form only, full profile after password |
+| Private | Not listed | 404 |
+| Draft | Not listed | 404 |
+| Published → Draft → Published | Disappears, then reappears | 404, then 200 |
+
+### Empty fields, statuses, dates, history
+
+| Check | Result |
+|---|---|
+| Minimal record (acronym, city, phase only) | Only those rows; no Contact Details section, no description block, no empty `<dd>`, no `<img>` |
+| Add 2 history rows | Both shown, newest first |
+| Remove 1 row | Only the remaining row shown; the removed row's data is deleted |
+| Remove all rows | "Accreditation History" section not printed |
+
+### SCF active and inactive
+
+| Check | SCF active | SCF inactive |
+|---|---|---|
+| Directory cards | ✅ | ✅ same output (values read from post meta) |
+| Profile rows and history | ✅ | ✅ all rows and both history rows shown |
+| Date hidden without status / password protection | ✅ | ✅ |
+| Admin notice | — | "…needs Secure Custom Fields (SCF) or Advanced Custom Fields PRO…" |
+
+### Debug log
+
+No notices, warnings or errors from this plugin during the whole retest. The only log lines are from other plugins: WPForms cron messages, and TranslatePress's own tables before they were created for Arabic.
+
+---
+
+## Version 1.0.0 tests
+
 ## Permissions
 
 | Check | Administrator | Editor | Author | Subscriber |

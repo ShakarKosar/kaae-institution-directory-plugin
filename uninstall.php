@@ -13,4 +13,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 require_once __DIR__ . '/includes/capabilities.php';
 
 kaae_id_remove_capabilities();
-delete_transient( 'kaae_id_directory_url' );
+delete_transient( 'kaae_id_directory_page_id' );
+delete_transient( 'kaae_id_directory_url' ); // Used by version 1.0.0.

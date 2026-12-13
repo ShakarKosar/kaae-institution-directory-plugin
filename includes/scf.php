@@ -48,12 +48,19 @@ function kaae_id_validate_acronym( $valid, $value ) {
 add_filter( 'acf/validate_value/name=institution_acronym', 'kaae_id_validate_acronym', 10, 2 );
 
 function kaae_id_scf_missing_notice() {
-	if ( kaae_id_scf_is_active() || ! current_user_can( 'activate_plugins' ) ) {
+	if ( ! current_user_can( 'activate_plugins' ) ) {
 		return;
 	}
-	printf(
-		'<div class="notice notice-warning"><p>%s</p></div>',
-		esc_html__( 'KAAE Institution Directory needs the Secure Custom Fields plugin to edit institution details. The directory still shows saved records, but the Institution Details fields will not appear until Secure Custom Fields is installed and active.', 'kaae-institution-directory' )
-	);
+
+	if ( ! kaae_id_scf_is_active() ) {
+		$message = __( 'KAAE Institution Directory needs Secure Custom Fields (SCF) or Advanced Custom Fields PRO to edit institution details. The directory still shows saved records, but the Institution Details fields will not appear until one of them is installed and active.', 'kaae-institution-directory' );
+	} elseif ( function_exists( 'acf_get_field_type' ) && ! acf_get_field_type( 'repeater' ) ) {
+		// The free version of ACF has no Repeater field.
+		$message = __( 'KAAE Institution Directory: the active custom fields plugin has no Repeater field, so Accreditation History cannot be edited. Use Secure Custom Fields (SCF) or Advanced Custom Fields PRO instead of the free version of ACF.', 'kaae-institution-directory' );
+	} else {
+		return;
+	}
+
+	printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( $message ) );
 }
 add_action( 'admin_notices', 'kaae_id_scf_missing_notice' );

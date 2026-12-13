@@ -40,7 +40,17 @@ function kaae_id_get_email( $post_id = 0 ) {
 }
 
 function kaae_id_get_date( $post_id = 0 ) {
+	if ( '' === (string) kaae_id_get_value( 'phase_status', $post_id ) ) {
+		return '';
+	}
 	return kaae_id_format_date( (string) kaae_id_get_value( 'accreditation_date', $post_id ) );
+}
+
+function kaae_id_has_content( $html ) {
+	if ( '' !== trim( html_entity_decode( wp_strip_all_tags( (string) $html ), ENT_QUOTES, 'UTF-8' ), " \t\n\r\0\x0B\xC2\xA0" ) ) {
+		return true;
+	}
+	return (bool) preg_match( '/<(img|picture|video|audio|iframe|embed|object|svg|canvas)\b/i', (string) $html );
 }
 
 function kaae_id_format_date( $raw ) {
@@ -125,27 +135,53 @@ function kaae_id_get_types( $post_id = 0 ) {
 	return wp_list_pluck( $terms, 'name' );
 }
 
-function kaae_id_directory_url() {
-	$url = get_transient( 'kaae_id_directory_url' );
-	if ( false === $url ) {
-		$pages = get_posts(
+function kaae_id_directory_page_id() {
+	$page_id = get_transient( 'kaae_id_directory_page_id' );
+	if ( false === $page_id ) {
+		$pages   = get_posts(
 			array(
-				'post_type'      => 'page',
-				'post_status'    => 'publish',
-				's'              => '[kaae_institution_directory',
-				'posts_per_page' => 1,
-				'fields'         => 'ids',
+				'post_type'        => 'page',
+				'post_status'      => 'publish',
+				's'                => '[kaae_institution_directory',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
 			)
 		);
-		$url = $pages ? get_permalink( $pages[0] ) : '';
-		set_transient( 'kaae_id_directory_url', $url, DAY_IN_SECONDS );
+		$page_id = $pages ? (int) $pages[0] : 0;
+		set_transient( 'kaae_id_directory_page_id', $page_id, DAY_IN_SECONDS );
 	}
-	return apply_filters( 'kaae_id_directory_url', $url );
+	return (int) apply_filters( 'kaae_id_directory_page_id', $page_id );
+}
+
+function kaae_id_directory_url() {
+	$page_id = kaae_id_directory_page_id();
+	if ( ! $page_id ) {
+		return apply_filters( 'kaae_id_directory_url', '', 0 );
+	}
+
+	if ( function_exists( 'pll_get_post' ) ) {
+		$translated = pll_get_post( $page_id );
+		$page_id    = $translated ? $translated : $page_id;
+	}
+	$page_id = (int) apply_filters( 'wpml_object_id', $page_id, 'page', true );
+
+	$url = get_permalink( $page_id );
+
+	global $TRP_LANGUAGE; // phpcs:ignore WordPress.NamingConventions.ValidVariableName -- TranslatePress global.
+	if ( $url && ! empty( $TRP_LANGUAGE ) && class_exists( 'TRP_Translate_Press' ) ) {
+		$url_converter = TRP_Translate_Press::get_trp_instance()->get_component( 'url_converter' );
+		if ( $url_converter ) {
+			$url = $url_converter->get_url_for_language( $TRP_LANGUAGE, $url, '' );
+		}
+	}
+
+	return apply_filters( 'kaae_id_directory_url', $url ? $url : '', $page_id );
 }
 
 function kaae_id_clear_directory_url( $post_id ) {
 	if ( 'page' === get_post_type( $post_id ) ) {
-		delete_transient( 'kaae_id_directory_url' );
+		delete_transient( 'kaae_id_directory_page_id' );
 	}
 }
 add_action( 'save_post', 'kaae_id_clear_directory_url' );

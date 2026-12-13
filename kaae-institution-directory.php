@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       KAAE Institution Directory
- * Description:       Institution directory and profiles managed through a custom post type and Secure Custom Fields (SCF).
- * Version:           1.0.0
+ * Description:       Institution directory and profiles managed through a custom post type and custom fields. Requires Secure Custom Fields (SCF) or Advanced Custom Fields PRO.
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Shakar Kosar
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KAAE_ID_VERSION', '1.0.0' );
+define( 'KAAE_ID_VERSION', '1.1.0' );
 define( 'KAAE_ID_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KAAE_ID_URL', plugin_dir_url( __FILE__ ) );
 

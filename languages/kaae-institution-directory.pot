@@ -2,11 +2,11 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: KAAE Institution Directory 1.0.0\n"
+"Project-Id-Version: KAAE Institution Directory 1.1.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07 05:57+0000\n"
+"POT-Creation-Date: 2026-12-12 19:09+0000\n"
 "X-Domain: kaae-institution-directory\n"
 
 #. Plugin Name of the plugin
@@ -14,7 +14,7 @@ msgid "KAAE Institution Directory"
 msgstr ""
 
 #. Description of the plugin
-msgid "Institution directory and profiles managed through a custom post type and Secure Custom Fields (SCF)."
+msgid "Institution directory and profiles managed through a custom post type and custom fields. Requires Secure Custom Fields (SCF) or Advanced Custom Fields PRO."
 msgstr ""
 
 #: includes/display.php:35
@@ -26,7 +26,7 @@ msgid "Displays a single institution profile."
 msgstr ""
 
 #. translators: %s: institution name.
-#: includes/helpers.php:113
+#: includes/helpers.php:132
 #, php-format
 msgid "%s logo"
 msgstr ""
@@ -128,22 +128,30 @@ msgid "Use 2–15 characters: letters, numbers, \"&\" or \"-\", starting with a 
 msgstr ""
 
 #: includes/scf.php:56
-msgid "KAAE Institution Directory needs the Secure Custom Fields plugin to edit institution details. The directory still shows saved records, but the Institution Details fields will not appear until Secure Custom Fields is installed and active."
+msgid "KAAE Institution Directory needs Secure Custom Fields (SCF) or Advanced Custom Fields PRO to edit institution details. The directory still shows saved records, but the Institution Details fields will not appear until one of them is installed and active."
+msgstr ""
+
+#: includes/scf.php:59
+msgid "KAAE Institution Directory: the active custom fields plugin has no Repeater field, so Accreditation History cannot be edited. Use Secure Custom Fields (SCF) or Advanced Custom Fields PRO instead of the free version of ACF."
 msgstr ""
 
 #: templates/directory.php:18
 msgid "No institutions have been published yet."
 msgstr ""
 
-#: templates/directory.php:55
+#: templates/directory.php:49
+msgid "This profile is password protected."
+msgstr ""
+
+#: templates/directory.php:64
 msgid "Phase:"
 msgstr ""
 
-#: templates/directory.php:61
+#: templates/directory.php:70
 msgid "Phase status:"
 msgstr ""
 
-#: templates/directory.php:69
+#: templates/directory.php:78
 msgid "View profile"
 msgstr ""
 

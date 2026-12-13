@@ -88,6 +88,10 @@ function kaae_id_profile_content( $content ) {
 		return $content;
 	}
 
+	if ( post_password_required() ) {
+		return $content;
+	}
+
 	remove_filter( 'the_content', 'kaae_id_profile_content', 20 );
 	$profile = kaae_id_get_template(
 		'profile',

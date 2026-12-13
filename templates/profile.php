@@ -65,7 +65,7 @@ $sections = array(
 		</div>
 	<?php endif; ?>
 
-	<?php if ( '' !== trim( wp_strip_all_tags( $args['description'] ) ) ) : ?>
+	<?php if ( kaae_id_has_content( $args['description'] ) ) : ?>
 		<div class="kaae-id-profile__description" dir="auto">
 			<?php echo $args['description']; // phpcs:ignore WordPress.Security.EscapeOutput -- post content already passed through the_content filters. ?>
 		</div>

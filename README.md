@@ -31,20 +31,21 @@ Test results: [docs/CHECKLIST.md](docs/CHECKLIST.md)
 |---|---|
 | WordPress | 6.5 or later (tested on 7.1.5) |
 | PHP | 7.4 or later (tested on 8.5) |
-| Secure Custom Fields | 6.x, from WordPress.org (Advanced Custom Fields also works, since SCF is a fork of it) |
+| Custom fields plugin | **Secure Custom Fields (SCF)** 6.x from WordPress.org, **or Advanced Custom Fields PRO**. The **free version of ACF is not enough**: it has no Repeater field, which Accreditation History uses. |
 
-### If SCF is not active
+### If SCF / ACF PRO is not active
 
 The plugin still loads and keeps working:
 
 - The post type, taxonomy, directory and profiles still work, and saved values are still shown. They are read straight from post meta, the same place SCF saves them.
-- Administrators see a notice in the dashboard saying that SCF is needed to edit the Institution Details fields.
+- Administrators see a notice in the dashboard saying that SCF or ACF PRO is needed to edit the Institution Details fields.
+- If the free version of ACF is active, administrators see a notice that Accreditation History needs the Repeater field from SCF or ACF PRO.
 - Nothing produces a PHP error, because every SCF function call is guarded with `function_exists()`.
 
 ## Installation
 
-1. Install and activate **Secure Custom Fields**: **Plugins → Add New Plugin**, search "Secure Custom Fields", then **Install Now** and **Activate**.
-2. Install this plugin: **Plugins → Add New Plugin → Upload Plugin**, choose `kaae-institution-directory.zip`, then **Install Now** and **Activate**.
+1. Install and activate **Secure Custom Fields**: **Plugins → Add New Plugin**, search "Secure Custom Fields", then **Install Now** and **Activate**. (Or use **ACF PRO**. The free ACF plugin is not supported, because it has no Repeater field.)
+2. Install this plugin: **Plugins → Add New Plugin → Upload Plugin**, choose the plugin ZIP from the latest [release](https://github.com/sShakar/kaae-institution-directory-plugin/releases), then **Install Now** and **Activate**.
 3. **That's all for the fields.** The "Institution Details" field group is in `acf-json/group_kaae_institution_details.json`, and SCF loads it automatically (Local JSON). It appears on every institution's edit screen without importing anything.
 4. Create a page (for example "Institution Directory"), add a **Shortcode** block, and enter:
    ```
@@ -195,6 +196,9 @@ The choices use KAAE's published wording:
 - Single profiles follow WordPress's normal rules:
   - Drafts can only be previewed by users who can edit them.
   - Private records are visible only to users with `read_private_kaae_institutions`. For everyone else they return a 404.
+- **Password-protected** institutions:
+  - On the profile, visitors see only WordPress's password form. The description, custom fields (contact details, ALO, accreditation information) and history are not output until the correct password is entered.
+  - In the directory, the card shows only the title ("Protected: …") and a "This profile is password protected" note, with no logo, acronym, city, type, phase or status.
 - To give another role access, filter `kaae_id_managing_roles` and re-activate the plugin.
 
 ## Security
@@ -222,9 +226,21 @@ TranslatePress translates the page as it is rendered, so the plugin needs no spe
 2. **Content entered in SCF** (city, ALO name, description) is part of the rendered page, so translators click on it in the TranslatePress editor and translate it like any other text. One record per institution serves all languages.
 3. **Phase and status choices** are fixed strings that repeat on every record, so each one only needs translating once.
 4. **Direction.** When TranslatePress switches to Arabic or Kurdish, it sets the language and `dir="rtl"` on the page. The logical-property CSS then mirrors the layout without separate RTL stylesheets.
-5. **Links.** Institution and directory URLs work with TranslatePress's language prefixes (`/ar/`, `/ckb/`), because links are built with `get_permalink()`.
+5. **Links.** Institution and directory URLs work with TranslatePress's language prefixes (`/ar/`, `/ckb/`). The "Back to the institution directory" link is built for each visitor in their current language. Only the directory page's ID is cached, never its URL, so an Arabic or English visitor is never sent to the Kurdish directory (or the other way round). With TranslatePress the language is added to the URL; with Polylang or WPML the translated copy of the directory page is used.
 
 Fields that never need translating, such as the acronym, website and email, can be excluded in **TranslatePress → Advanced → Exclude strings** if needed.
+
+## Changelog
+
+### 1.1.0
+- **Password-protected institutions:** custom fields, description and history are hidden on the profile and in the directory until the password is entered.
+- **Language-aware directory link:** "Back to the institution directory" keeps the visitor's current language (TranslatePress, Polylang, WPML). Version 1.0.0 cached the URL itself, so the first visitor's language was reused for everyone.
+- **Accreditation date:** hidden when no phase status is selected, even if an old date is still stored.
+- **Media-only descriptions:** a description that contains only an image, video, audio or embed is now shown.
+- **Requirements:** SCF or ACF PRO is required, and the free ACF version is not supported. An admin notice appears if the free ACF is active.
+
+### 1.0.0
+- First version.
 
 ## Optional extension: included
 

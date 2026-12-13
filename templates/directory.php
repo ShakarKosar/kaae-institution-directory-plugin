@@ -21,14 +21,15 @@ $query = $args['query'];
 			<?php
 			while ( $query->have_posts() ) :
 				$query->the_post();
-				$post_id  = get_the_ID();
-				$logo     = kaae_id_get_logo( $post_id, 'thumbnail' );
-				$acronym  = kaae_id_get_value( 'institution_acronym', $post_id );
-				$city     = kaae_id_get_value( 'institution_city', $post_id );
-				$types    = kaae_id_get_types( $post_id );
-				$phase    = kaae_id_get_value( 'accreditation_phase', $post_id );
-				$status   = kaae_id_get_value( 'phase_status', $post_id );
-				$meta     = array_filter( array_merge( array( $city ), $types ) );
+				$post_id = get_the_ID();
+				$locked = post_password_required( $post_id );
+				$logo    = $locked ? '' : kaae_id_get_logo( $post_id, 'thumbnail' );
+				$acronym = $locked ? '' : kaae_id_get_value( 'institution_acronym', $post_id );
+				$city    = $locked ? '' : kaae_id_get_value( 'institution_city', $post_id );
+				$types   = $locked ? array() : kaae_id_get_types( $post_id );
+				$phase   = $locked ? '' : kaae_id_get_value( 'accreditation_phase', $post_id );
+				$status  = $locked ? '' : kaae_id_get_value( 'phase_status', $post_id );
+				$meta    = array_filter( array_merge( array( $city ), $types ) );
 				?>
 				<li class="kaae-id-card">
 					<?php if ( $logo ) : ?>
@@ -39,6 +40,10 @@ $query = $args['query'];
 						<h3 class="kaae-id-card__title" dir="auto">
 							<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
 						</h3>
+
+						<?php if ( $locked ) : ?>
+							<p class="kaae-id-card__meta"><?php esc_html_e( 'This profile is password protected.', 'kaae-institution-directory' ); ?></p>
+						<?php endif; ?>
 
 						<?php if ( $acronym ) : ?>
 							<p class="kaae-id-card__acronym" dir="auto"><?php echo esc_html( $acronym ); ?></p>

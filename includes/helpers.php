@@ -185,7 +185,7 @@ function kaae_id_clear_directory_url( $post_id ) {
 	}
 }
 add_action( 'save_post', 'kaae_id_clear_directory_url' );
-add_action( 'deleted_post', 'kaae_id_clear_directory_url' );
+add_action( 'before_delete_post', 'kaae_id_clear_directory_url' );
 
 function kaae_id_get_template( $name, $args = array() ) {
 	$template = locate_template( 'kaae-institution-directory/' . $name . '.php' );

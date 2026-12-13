@@ -5,6 +5,99 @@ Tested on a local XAMPP site: WordPress 7.1.5, PHP 8.5, Secure Custom Fields, Tw
 
 Test accounts: `test-editor` (Editor), `test-author` (Author), `test-subscriber` (Subscriber) and the site Administrator.
 
+## Version 1.1.1 retest (second review)
+
+The plugin code is the same as 1.1.0, apart from one small cache fix (see the README changelog), so this round re-checks everything on the local site.
+
+**Setup**
+- TranslatePress 3.4.2 with English + Kurdish.
+  - **Arabic:** the free version allows two languages at a time, so I temporarily switched Kurdish to Arabic, ran the Arabic checks, then switched back.
+  - **Not tested:** switching directly from Kurdish to Arabic, because the free version can't have both enabled at once.
+- **Temporary test institutions:** password-protected (password `kaae-test`), private, draft, image-only description, video-only description, phase status removed with an old date still stored, and minimal fields. All were deleted afterwards.
+- **Logins:** Editor, Author and Subscriber were tested with real logins. The Administrator was tested with a temporary local `test-admin` account (real login), deleted afterwards.
+- **Results:** 54 automated checks + 13 Arabic checks + 9 Administrator checks: **all passed**. Clearing and restoring the status was tested by hand in the editor.
+
+### 1. Language links when switching languages
+
+| Check | English | Kurdish (`/ckb/`) | Arabic (`/ar/`) |
+|---|---|---|---|
+| "Back to the institution directory" link | `/institutions/` | `/ckb/institutions/` | `/ar/institutions/` |
+| Visitors in different languages one after another (cold cache) | Never sent to another language's directory | ✅ | ✅ |
+| TranslatePress switcher on a profile | Links to the same institution in Kurdish / Arabic | Links to the same institution in English | Links to the same institution in English |
+| Directory card links | Stay in English | Stay under `/ckb/` | Stay under `/ar/` |
+
+### 2. Password-protected profiles
+
+| Check | English | Kurdish | Arabic |
+|---|---|---|---|
+| Before password: only the password form; no fields, description or history in the HTML | ✅ | ✅ | ✅ |
+| Before password: directory card shows title + "This profile is password protected." only | ✅ | — | ✅ |
+| After entering the password: ALO, email, history and description shown | ✅ | ✅ | ✅ |
+| After entering the password: directory card shows its details | ✅ | — | — |
+
+### 3. Access by role (real logins)
+
+| Check | Administrator | Editor | Author | Subscriber | Visitor |
+|---|---|---|---|---|---|
+| Institutions list | 200 | 200 | 403 | 403 | — |
+| Edit AUK | 200 | 200 | 403 | 403 | — |
+| Add new institution | 200 | 200 | 403 | 403 | — |
+| Institution Types screen | 200 | — | — | — | — |
+| Update through the REST API | 200 | 200 | 403 | 403 | — |
+| View a private institution | 200 | 200 | 404 | 404 | 404 |
+| Preview a draft | 200 | — | — | — | 404 |
+
+### 4. Clearing and restoring the accreditation status
+
+Done in the real editor as the test Editor, on an institution with "Candidacy Status Granted" and the date June 1, 2026.
+
+| Step | Database | English profile | Kurdish profile |
+|---|---|---|---|
+| Clear the status and save | status empty, **date 20260601 still stored** | No status row, no date row | No status row, no date row |
+| Restore the status and save | status restored, same date | Status + "June 1, 2026" | Status + "حوزه‌یران 1, 2026" (month localized) |
+
+- The directory card loses its status badge when the status is cleared, and gets it back when the status is restored.
+- In Arabic, a record with the status removed shows no status or date row, and a record with a status shows both.
+
+### 5. Descriptions with only an image or video
+
+| Check | English | Arabic |
+|---|---|---|
+| Image-only description | `<img>` shown | `<img>` shown (image loads on mobile) |
+| Video-only description | `<video>` shown | `<video>` shown |
+
+### 6. SCF active and inactive
+
+| Check | Result |
+|---|---|
+| Profile HTML for AUK, CUE, a status-removed record and an image-only record | **Identical** with SCF active and inactive |
+| Directory HTML | **Identical** with SCF active and inactive |
+| Password protection with SCF inactive | Still hides all fields |
+| Admin notice with SCF inactive | "…needs Secure Custom Fields (SCF) or Advanced Custom Fields PRO…" |
+
+### Layout
+
+| Check | Result |
+|---|---|
+| Arabic directory and image-only profile at 375px, RTL | Page width 375px; no section or card overflows |
+
+### Release ZIP
+
+The ZIP is built with `git archive` from the `v1.1.1` tag (`build-zip.ps1 -Tag v1.1.1`), so its files come straight from the tagged commit.
+- **Before building**, the script checks that the plugin version in the tag matches the tag name, and that the tag is already on GitHub.
+- **How it's checked:** download the ZIP from the GitHub release and compare every file byte for byte with `git show v1.1.1:<file>`.
+- **Same method tested on 1.1.0:** a dry run on `v1.1.0` matched all 15 files exactly.
+
+### Debug log
+
+There were no notices, warnings or errors from the plugin. Other lines in the log come from WPForms (cron) and from my own test scripts.
+
+### Not covered
+
+- **Interface labels** (section titles, row labels, "Back to the institution directory") are still in English on the Kurdish and Arabic pages. No Kurdish or Arabic translation (`.po`/`.mo`, or TranslatePress string translations) has been added yet; the `.pot` template is ready for translators.
+
+---
+
 ## Version 1.1.0 retest (after review)
 
 Extra setup for this round:

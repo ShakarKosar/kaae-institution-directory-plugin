@@ -13,17 +13,17 @@ A WordPress plugin prototype for managing KAAE institution records centrally. In
 
 | Editing screen: General Information | Editing screen: Accreditation Information |
 |---|---|
-| ![Editing screen, General Information tab](docs/screenshots/1-editing-general.png) | ![Editing screen, Accreditation Information tab](docs/screenshots/2-editing-accreditation.png) |
+| [![Editing screen, General Information tab](https://raw.githubusercontent.com/ShakarKosar/kaae-institution-directory-plugin/main/docs/screenshots/1-editing-general.png)](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/screenshots/1-editing-general.png) | [![Editing screen, Accreditation Information tab](https://raw.githubusercontent.com/ShakarKosar/kaae-institution-directory-plugin/main/docs/screenshots/2-editing-accreditation.png)](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/screenshots/2-editing-accreditation.png) |
 
 | Directory | Institution profile |
 |---|---|
-| ![Institution directory](docs/screenshots/3-directory.png) | ![AUK profile](docs/screenshots/4-profile.png) |
+| [![Institution directory](https://raw.githubusercontent.com/ShakarKosar/kaae-institution-directory-plugin/main/docs/screenshots/3-directory.png)](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/screenshots/3-directory.png) | [![AUK profile](https://raw.githubusercontent.com/ShakarKosar/kaae-institution-directory-plugin/main/docs/screenshots/4-profile.png)](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/screenshots/4-profile.png) |
 
 | Editing screen: Accreditation History (Repeater) | Directory card close-up |
 |---|---|
-| ![Editing screen, Accreditation History tab](docs/screenshots/6-editing-history.png) | ![Directory card](docs/screenshots/5-directory-card.png) |
+| [![Editing screen, Accreditation History tab](https://raw.githubusercontent.com/ShakarKosar/kaae-institution-directory-plugin/main/docs/screenshots/6-editing-history.png)](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/screenshots/6-editing-history.png) | [![Directory card](https://raw.githubusercontent.com/ShakarKosar/kaae-institution-directory-plugin/main/docs/screenshots/5-directory-card.png)](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/screenshots/5-directory-card.png) |
 
-Test results: [docs/CHECKLIST.md](docs/CHECKLIST.md)
+Test results: [docs/CHECKLIST.md](https://github.com/ShakarKosar/kaae-institution-directory-plugin/blob/main/docs/CHECKLIST.md)
 
 ## Requirements
 
@@ -45,7 +45,7 @@ The plugin still loads and keeps working:
 ## Installation
 
 1. Install and activate **Secure Custom Fields**: **Plugins → Add New Plugin**, search "Secure Custom Fields", then **Install Now** and **Activate**. (Or use **ACF PRO**. The free ACF plugin is not supported, because it has no Repeater field.)
-2. Install this plugin: **Plugins → Add New Plugin → Upload Plugin**, choose the plugin ZIP from the latest [release](https://github.com/sShakar/kaae-institution-directory-plugin/releases), then **Install Now** and **Activate**.
+2. Install this plugin: **Plugins → Add New Plugin → Upload Plugin**, choose the plugin ZIP from the latest [release](https://github.com/ShakarKosar/kaae-institution-directory-plugin/releases), then **Install Now** and **Activate**.
 3. **That's all for the fields.** The "Institution Details" field group is in `acf-json/group_kaae_institution_details.json`, and SCF loads it automatically (Local JSON). It appears on every institution's edit screen without importing anything.
 4. Create a page (for example "Institution Directory"), add a **Shortcode** block, and enter:
    ```
@@ -230,7 +230,28 @@ TranslatePress translates the page as it is rendered, so the plugin needs no spe
 
 Fields that never need translating, such as the acronym, website and email, can be excluded in **TranslatePress → Advanced → Exclude strings** if needed.
 
+## Building the release ZIP
+
+The installable ZIP is built directly from a Git tag with `git archive`, so every file in it is byte-for-byte the same as the tagged source on GitHub. Uncommitted changes can never end up in a release.
+
+```
+git add -A
+git commit -m "Version 1.1.1"
+git tag v1.1.1
+git push origin main v1.1.1
+powershell -ExecutionPolicy Bypass -File build-zip.ps1 -Tag v1.1.1
+```
+
+The script refuses to build if the tag is missing, if the plugin version inside the tagged code doesn't match the tag name, or if the tag hasn't been pushed to GitHub yet.
+
+The result is `dist/kaae-institution-directory-plugin.zip`, with a `kaae-institution-directory/` folder inside. Files marked `export-ignore` in `.gitattributes` are left out: `docs/`, `sample-content/` and the build script.
+
 ## Changelog
+
+### 1.1.1
+- **Release ZIP is built from the Git tag** (`git archive`), so the ZIP and the GitHub source match exactly. The 1.1.0 ZIP was built from the working folder before some code comments and blank lines were removed, so three files (`includes/display.php`, `includes/helpers.php`, `templates/directory.php`) differed from the tag in comments and blank lines only.
+- **README links** to the screenshots and test checklist now point to their GitHub pages, because those files are not included in the ZIP.
+- **Small fix:** permanently deleting the directory page now clears the cached page ID straight away. Before, the cache was only cleared when the page was saved or trashed, and otherwise expired within a day.
 
 ### 1.1.0
 - **Password-protected institutions:** custom fields, description and history are hidden on the profile and in the directory until the password is entered.
